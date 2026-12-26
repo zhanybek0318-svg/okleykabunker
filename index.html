@@ -409,5 +409,19 @@ footer li a:hover{color:var(--acc)}
  upd();
 })();
 </script>
+<script>
+/* Учёт заявок: клиент из 2ГИС (метка utm_source=2gis или переход с 2gis) получает пометку в тексте WhatsApp */
+(function(){
+ var s='',ok=false;
+ try{ok=new URLSearchParams(location.search).get('utm_source')==='2gis'||/(^|\.)2gis\.[a-z]+$/.test(document.referrer?new URL(document.referrer).hostname:'')}catch(e){}
+ try{if(ok)sessionStorage.setItem('src','2gis');s=sessionStorage.getItem('src')||''}catch(e){}
+ if(!ok&&s!=='2gis')return;
+ document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href*="wa.me/"]');if(!a)return;
+  var u=new URL(a.href),t=u.searchParams.get('text')||'Здравствуйте!';
+  if(t.indexOf('2ГИС')<0)a.href=u.origin+u.pathname+'?text='+encodeURIComponent(t+'\nНашёл вас в 2ГИС.');
+ },true);
+})();
+</script>
 </body>
 </html>
